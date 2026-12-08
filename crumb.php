@@ -3,7 +3,7 @@
  * Plugin Name: Crumb
  * Plugin URI: https://wordpress.org/plugins/crumb/
  * Description: Embeds the Crumb meeting finder widget on any page or post using a shortcode.
- * Version: 1.8.7
+ * Version: 1.8.8
  * Author: bmltenabled
  * Author URI: https://bmlt.app
  * License: GPL v2 or later
@@ -15,12 +15,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CRUMB_VERSION', '1.8.7' );
+define( 'CRUMB_VERSION', '1.8.8' );
 
 class Crumb {
 
 	private static ?self $instance = null;
 	private static ?bool $shortcode_geolocation        = null;
+	private static ?bool $shortcode_geolocation_on_load = null;
 	private static ?int $shortcode_geolocation_radius = null;
 	private static ?string $shortcode_language        = null;
 	private static ?array $crouton_options             = null;
@@ -503,6 +504,7 @@ class Crumb {
 				'format_ids'         => null,
 				'view'               => null,
 				'geolocation'        => null,
+				'geolocation_on_load' => null,
 				'geolocation_radius' => null,
 				'update_url'         => null,
 				'columns'            => null,
@@ -518,6 +520,12 @@ class Crumb {
 		// Store geolocation for merging into CrumbWidgetConfig during wp_footer.
 		if ( null !== $atts['geolocation'] ) {
 			self::$shortcode_geolocation = filter_var( $atts['geolocation'], FILTER_VALIDATE_BOOLEAN );
+		}
+
+		// An empty value means "not set", so a blank attribute keeps the saved setting.
+		$geolocation_on_load = self::sanitize_geolocation( (string) $atts['geolocation_on_load'] );
+		if ( '' !== $geolocation_on_load ) {
+			self::$shortcode_geolocation_on_load = ( '1' === $geolocation_on_load );
 		}
 
 		if ( null !== $atts['geolocation_radius'] ) {
@@ -717,6 +725,10 @@ class Crumb {
 			$config['geolocation'] = self::$shortcode_geolocation;
 		}
 
+		if ( null !== self::$shortcode_geolocation_on_load ) {
+			$config['geolocationOnLoad'] = self::$shortcode_geolocation_on_load;
+		}
+
 		if ( null !== self::$shortcode_geolocation_radius ) {
 			$config['geolocationRadius'] = self::$shortcode_geolocation_radius;
 		}
@@ -757,6 +769,12 @@ class Crumb {
 		$geolocation_opt = get_option( 'crumb_geolocation', '' );
 		if ( '' !== $geolocation_opt && ! isset( $config['geolocation'] ) ) {
 			$config['geolocation'] = ( '1' === $geolocation_opt );
+		}
+
+		// Dedicated location-on-load field — JSON config takes precedence if already set.
+		$geolocation_on_load_opt = get_option( 'crumb_geolocation_on_load', '' );
+		if ( '' !== $geolocation_on_load_opt && ! isset( $config['geolocationOnLoad'] ) ) {
+			$config['geolocationOnLoad'] = ( '1' === $geolocation_on_load_opt );
 		}
 
 		// Dedicated hide header field — JSON config takes precedence if already set.
@@ -926,6 +944,14 @@ class Crumb {
 		);
 		register_setting(
 			$group,
+			'crumb_geolocation_on_load',
+			[
+				'type'              => 'string',
+				'sanitize_callback' => [ static::class, 'sanitize_geolocation' ],
+			]
+		);
+		register_setting(
+			$group,
 			'crumb_geolocation_radius',
 			[
 				'type'              => 'string',
@@ -963,7 +989,9 @@ class Crumb {
 			[
 				'language'          => 'en',
 				'geolocation'       => true,
+				'geolocationOnLoad' => true,
 				'geolocationRadius' => -50,
+				'addressFormat'     => '{street}, {city}, {province}, {postal_code}',
 				'height'            => 800,
 				'darkMode'          => 'auto',
 				'nowOffset'         => 10,
@@ -1210,6 +1238,24 @@ class Crumb {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="crumb_geolocation_on_load">Ask for Location on Page Load</label></th>
+						<td>
+							<?php $current_geolocation_on_load = get_option( 'crumb_geolocation_on_load', '' ); ?>
+							<select id="crumb_geolocation_on_load" name="crumb_geolocation_on_load">
+								<option value="" <?php selected( $current_geolocation_on_load, '' ); ?>><?php esc_html_e( '— Widget Default —', 'crumb' ); ?></option>
+								<option value="1" <?php selected( $current_geolocation_on_load, '1' ); ?>><?php esc_html_e( 'Yes', 'crumb' ); ?></option>
+								<option value="0" <?php selected( $current_geolocation_on_load, '0' ); ?>><?php esc_html_e( 'No', 'crumb' ); ?></option>
+							</select>
+							<p class="description">
+								Optional. Only applies when geolocation is on. Widget default is <strong>yes</strong>: the browser asks for the visitor's location as soon as the page loads.
+								Choose <strong>No</strong> to show the full meeting list first and ask only when the visitor uses <strong>Near Me</strong>.
+								Ignored on the aggregator with no service body set.
+								Can be overridden per-page via the shortcode <code>geolocation_on_load</code> attribute.
+								Overridden by a <code>geolocationOnLoad</code> key in Widget Configuration below.
+							</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="crumb_geolocation_radius">Geolocation Radius</label></th>
 						<td>
 							<input type="number" id="crumb_geolocation_radius" name="crumb_geolocation_radius"
@@ -1270,7 +1316,7 @@ class Crumb {
 				<p><?php esc_html_e( 'Place this shortcode on any page or post:', 'crumb' ); ?></p>
 				<code>[crumb]</code>
 				<p><?php esc_html_e( 'Override settings per page:', 'crumb' ); ?></p>
-				<code>[crumb server="https://your-server/main_server" service_body="42" format_ids="17,54" view="map" columns="time,name,location,address" show_formats="true" inline_formats="M,W" geolocation="true" geolocation_radius="-50" language="es"]</code>
+				<code>[crumb server="https://your-server/main_server" service_body="42" format_ids="17,54" view="map" columns="time,name,location,address" show_formats="true" inline_formats="M,W" geolocation="true" geolocation_on_load="false" geolocation_radius="-50" language="es"]</code>
 				<p><?php esc_html_e( 'Raw BMLT query (replaces the default load, disables geolocation). Encode brackets as %5B / %5D — WordPress shortcodes can\'t contain literal brackets:', 'crumb' ); ?></p>
 				<code>[crumb query="meeting_key=location_nation&amp;meeting_key_value%5B%5D=USA"]</code>
 				<p><?php esc_html_e( 'Inline counts (server-rendered, cached for one hour). Use anywhere — no widget needed on the page:', 'crumb' ); ?></p>

@@ -14,6 +14,7 @@ $crumb_options = [
 	'crumb_inline_formats',
 	'crumb_columns',
 	'crumb_geolocation',
+	'crumb_geolocation_on_load',
 	'crumb_geolocation_radius',
 	'crumb_hide_header',
 	'crumb_base_path',
