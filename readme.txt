@@ -5,7 +5,7 @@ Tags: narcotics anonymous, na, meetings, bmlt, meeting finder
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.8.7
+Stable tag: 1.8.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,11 +39,14 @@ Shortcode attributes:
 * `format_ids` — Format ID or comma-separated list of BMLT format IDs to lock the widget to; leave empty to show all formats
 * `view` — Default view when the widget loads: `list` (default), `map`, or `both` (map above list with no toggle); can also be overridden at runtime via the `?view=` query parameter
 * `geolocation` — Enable or disable geolocation for this page: `true` or `false`
+* `geolocation_on_load` — When geolocation is on, whether the browser asks for the visitor's location as soon as the page loads: `true` (default) or `false` to show the full meeting list first and ask only when the visitor uses **Near Me**. Ignored on the aggregator with no service body. Overrides the Ask for Location on Page Load setting and Widget Configuration.
 * `geolocation_radius` — Geolocation search radius. Positive integer = fixed radius in miles (or km per server settings). Negative integer = BMLT auto-radius: the server expands the search until it finds roughly that many meetings (e.g. `-50` finds ~50 nearby meetings). Overrides the Geolocation Radius setting and Widget Configuration.
 * `update_url` — URL template for the **Update Meeting Info** link shown at the bottom of the meeting detail panel. Supports tokens `{meeting_id}`, `{meeting_name}`, `{server_url}`, `{return_url}` (URL-encoded on substitution). Works with bmlt-workflow, hosted forms, or `mailto:` URLs.
 * `columns` — Comma-separated list of columns to show in list view (e.g. `time,name,location,address,service_body`). Available values: `time`, `distance` (only renders when geolocation is active), `name`, `location` (venue/building name), `address` (street address with in-person/online badges), `service_body`, `formats` (one chip per format, using its localized name). Omit a name to hide that column; the order you list them in is the order they render. Overrides the List Columns setting. Leave unset to use the List Columns setting, or the widget default (`time,distance,name,location,address`) when that is empty too.
 * `language` — Force the widget UI language for this page (e.g. `en`, `es`, `fr`, `de`, `pt`, `it`, `sv`, `da`, `el`, `fa`, `pl`, `ru`, `ja`, `fi`). Leave unset to auto-detect from the visitor's browser.
 * `query` — Raw BMLT query string passed through to the widget's `rawQuery()` for filters the structured options can't express (e.g. multi-value `meeting_key_value[]`). When set, this **replaces** the default load entirely — `service_body`, `format_ids`, and `?services` are ignored — and forces geolocation off (the widget can't safely layer lat/long/geo_width on top of an arbitrary query). Encode brackets as `%5B` / `%5D` because WordPress shortcodes can't contain literal `[` or `]`. Example: `[crumb query="meeting_key=location_nation&meeting_key_value%5B%5D=USA"]`. Shortcode-only; no admin setting.
+
+To change the order of the address on the meeting detail page, set `addressFormat` in **Settings → Crumb → Widget Configuration**. Tokens: `{street}`, `{city}`, `{sub_province}`, `{province}`, `{postal_code}`. Example for Italy: `{"addressFormat": "{street}, {postal_code} {city} ({sub_province})"}`
 
 = Switching from Crouton =
 
@@ -126,6 +129,10 @@ The widget fetches meeting data from a BMLT server whose URL you configure in Se
 2. Map view — meeting locations plotted on an interactive map with the same search and filter controls.
 
 == Changelog ==
+
+= 1.8.8 =
+* Added **Ask for Location on Page Load** admin setting and `geolocation_on_load` shortcode attribute — choose No to keep **Near Me** available without a location prompt as soon as the page opens. Stored as `crumb_geolocation_on_load`; overridden by a `geolocationOnLoad` key in Widget Configuration. Requires Crumb Widget 1.7.0 (loaded from the CDN).
+* Documented the widget's `addressFormat` option for changing the address order on the meeting detail page.
 
 = 1.8.7 =
 * Added Finnish (`fi`) to the **Language** setting and the `language` shortcode attribute. Requires the Crumb Widget release that ships Finnish (loaded from the CDN).
@@ -214,6 +221,9 @@ The widget fetches meeting data from a BMLT server whose URL you configure in Se
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.8.8 =
+Adds a setting to keep Near Me available without asking for the visitor's location on page load. Safe to update.
 
 = 1.8.6 =
 Adds a List Columns admin setting for choosing which columns appear in list view. Safe to update.

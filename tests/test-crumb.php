@@ -11,7 +11,7 @@ class Test_Crumb extends WP_UnitTestCase {
 		$GLOBALS['wp_scripts'] = new WP_Scripts();
 		// Reset private statics on Crumb.
 		$ref = new ReflectionClass( Crumb::class );
-		foreach ( [ 'shortcode_geolocation', 'shortcode_geolocation_radius', 'shortcode_language', 'crouton_options' ] as $prop ) {
+		foreach ( [ 'shortcode_geolocation', 'shortcode_geolocation_on_load', 'shortcode_geolocation_radius', 'shortcode_language', 'crouton_options' ] as $prop ) {
 			$p = $ref->getProperty( $prop );
 			$p->setAccessible( true );
 			$p->setValue( null, null );
@@ -558,6 +558,50 @@ class Test_Crumb extends WP_UnitTestCase {
 		$this->assertEmpty( $raw );
 
 		delete_option( 'crumb_widget_config' );
+	}
+
+	// -------------------------------------------------------------------------
+	// geolocation_on_load shortcode attribute + option
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Render a shortcode and return the resulting geolocationOnLoad value (null when unset).
+	 */
+	private function geolocation_on_load_for( string $shortcode ) {
+		$this->enqueue_crumb();
+		do_shortcode( $shortcode );
+		Crumb::localize_config();
+		if ( empty( wp_scripts()->get_data( 'crumb', 'before' ) ) ) {
+			return null;
+		}
+		return $this->get_inline_config()['geolocationOnLoad'] ?? null;
+	}
+
+	public function test_geolocation_on_load_unset_by_default() {
+		delete_option( 'crumb_geolocation_on_load' );
+		$this->assertNull( $this->geolocation_on_load_for( '[crumb]' ) );
+	}
+
+	public function test_saved_geolocation_on_load_option_sets_config() {
+		update_option( 'crumb_geolocation_on_load', '0' );
+		$this->assertFalse( $this->geolocation_on_load_for( '[crumb]' ) );
+	}
+
+	public function test_widget_config_overrides_saved_geolocation_on_load() {
+		update_option( 'crumb_geolocation_on_load', '1' );
+		update_option( 'crumb_widget_config', '{"geolocationOnLoad":false}' );
+		$this->assertFalse( $this->geolocation_on_load_for( '[crumb]' ) );
+	}
+
+	public function test_shortcode_geolocation_on_load_overrides_option_and_widget_config() {
+		update_option( 'crumb_geolocation_on_load', '1' );
+		update_option( 'crumb_widget_config', '{"geolocationOnLoad":true}' );
+		$this->assertFalse( $this->geolocation_on_load_for( '[crumb geolocation_on_load="false"]' ) );
+	}
+
+	public function test_shortcode_blank_geolocation_on_load_keeps_option() {
+		update_option( 'crumb_geolocation_on_load', '1' );
+		$this->assertTrue( $this->geolocation_on_load_for( '[crumb geolocation_on_load=""]' ) );
 	}
 
 	// -------------------------------------------------------------------------
