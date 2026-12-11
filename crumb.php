@@ -217,6 +217,10 @@ class Crumb {
 						return 'list';
 				}
 				return '';
+			case 'crumb_query':
+				// Crouton's saved "Custom Query" (bmlt_tabs_options['custom_query']). There is no
+				// crumb_query option, so this is read directly rather than via get_option_or_crouton().
+				return isset( $opts['custom_query'] ) ? (string) $opts['custom_query'] : '';
 		}
 		return '';
 	}
@@ -300,9 +304,12 @@ class Crumb {
 		if ( isset( $atts['report_update_url'] ) ) {
 			$translated['update_url'] = self::crouton_update_url_to_template( (string) $atts['report_update_url'] );
 		}
-		// Crouton's query_string is a raw BMLT query appended to searches; the equivalent in
-		// the Crumb widget is data-query, which routes through bmlt-query-client's rawQuery().
-		if ( isset( $atts['query_string'] ) ) {
+		// Crouton's custom_query is a raw BMLT query appended to its search URL; the equivalent
+		// in the Crumb widget is data-query, which routes through bmlt-query-client's rawQuery().
+		// query_string is accepted too: earlier Crumb releases documented that name.
+		if ( isset( $atts['custom_query'] ) ) {
+			$translated['query'] = $atts['custom_query'];
+		} elseif ( isset( $atts['query_string'] ) ) {
 			$translated['query'] = $atts['query_string'];
 		}
 
@@ -612,9 +619,13 @@ class Crumb {
 
 		// Raw BMLT query string. When set, the widget routes through rawQuery() and disables
 		// geolocation, so service_body / format_ids are ignored by the widget — the embedder's
-		// query string is authoritative. Shortcode-only (no admin setting).
-		if ( null !== $atts['query'] && '' !== trim( (string) $atts['query'] ) ) {
-			$div .= ' data-query="' . esc_attr( trim( (string) $atts['query'] ) ) . '"';
+		// query string is authoritative. No crumb admin setting; when the shortcode doesn't
+		// set it, crouton's saved custom_query is the fallback. '' in the shortcode → omit.
+		// Crouton appended custom_query to its own URL, so its values usually start with '&';
+		// strip a leading '&' / '?' so the widget gets a clean query string.
+		$query = ltrim( trim( (string) ( $atts['query'] ?? self::crouton_fallback_value( 'crumb_query' ) ) ), '?&' );
+		if ( '' !== $query ) {
+			$div .= ' data-query="' . esc_attr( $query ) . '"';
 		}
 
 		$div .= '></div>';

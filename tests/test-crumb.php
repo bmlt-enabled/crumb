@@ -300,6 +300,11 @@ class Test_Crumb extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-query="meeting_key=location_nation&amp;meeting_key_value%5B%5D=USA"', $html );
 	}
 
+	public function test_shortcode_query_strips_leading_ampersand_and_question_mark() {
+		$html = do_shortcode( '[crumb query="?&weekdays=2"]' );
+		$this->assertStringContainsString( 'data-query="weekdays=2"', $html );
+	}
+
 	public function test_shortcode_query_attribute_trimmed() {
 		$html = do_shortcode( '[crumb query="  weekdays=2  "]' );
 		$this->assertStringContainsString( 'data-query="weekdays=2"', $html );
@@ -1303,6 +1308,16 @@ class Test_Crumb extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-query="weekdays=2"', $html );
 	}
 
+	public function test_crouton_custom_query_attribute_maps_to_data_query() {
+		$html = do_shortcode( '[bmlt_tabs custom_query="&meeting_key=location_province&meeting_key_value=Toscana"]' );
+		$this->assertStringContainsString( 'data-query="meeting_key=location_province&amp;meeting_key_value=Toscana"', $html );
+	}
+
+	public function test_crouton_custom_query_preferred_over_query_string() {
+		$html = do_shortcode( '[crouton_map custom_query="weekdays=2" query_string="weekdays=3"]' );
+		$this->assertStringContainsString( 'data-query="weekdays=2"', $html );
+	}
+
 	public function test_crouton_no_query_string_omits_data_query() {
 		$html = do_shortcode( '[crouton_map]' );
 		$this->assertStringNotContainsString( 'data-query', $html );
@@ -1353,6 +1368,42 @@ class Test_Crumb extends WP_UnitTestCase {
 	// -------------------------------------------------------------------------
 	// Crouton compatibility — bmlt_tabs_options fallback
 	// -------------------------------------------------------------------------
+
+	public function test_fallback_custom_query_from_crouton_options() {
+		update_option( 'bmlt_tabs_options', [ 'custom_query' => '&meeting_key=location_province&meeting_key_value=Toscana' ] );
+
+		$html = do_shortcode( '[bmlt_tabs]' );
+		$this->assertStringContainsString( 'data-query="meeting_key=location_province&amp;meeting_key_value=Toscana"', $html );
+
+		delete_option( 'bmlt_tabs_options' );
+	}
+
+	public function test_fallback_custom_query_applies_to_crumb_shortcode() {
+		update_option( 'bmlt_tabs_options', [ 'custom_query' => 'weekdays=2' ] );
+
+		$html = do_shortcode( '[crumb]' );
+		$this->assertStringContainsString( 'data-query="weekdays=2"', $html );
+
+		delete_option( 'bmlt_tabs_options' );
+	}
+
+	public function test_shortcode_query_overrides_crouton_custom_query() {
+		update_option( 'bmlt_tabs_options', [ 'custom_query' => 'weekdays=2' ] );
+
+		$html = do_shortcode( '[crumb query="weekdays=5"]' );
+		$this->assertStringContainsString( 'data-query="weekdays=5"', $html );
+
+		delete_option( 'bmlt_tabs_options' );
+	}
+
+	public function test_empty_shortcode_query_suppresses_crouton_custom_query() {
+		update_option( 'bmlt_tabs_options', [ 'custom_query' => 'weekdays=2' ] );
+
+		$html = do_shortcode( '[crumb query=""]' );
+		$this->assertStringNotContainsString( 'data-query', $html );
+
+		delete_option( 'bmlt_tabs_options' );
+	}
 
 	public function test_fallback_server_from_crouton_options_when_crumb_unset() {
 		delete_option( 'crumb_server' );
