@@ -3,7 +3,7 @@
  * Plugin Name: Crumb
  * Plugin URI: https://wordpress.org/plugins/crumb/
  * Description: Embeds the Crumb meeting finder widget on any page or post using a shortcode.
- * Version: 1.8.8
+ * Version: 1.8.9
  * Author: bmltenabled
  * Author URI: https://bmlt.app
  * License: GPL v2 or later
