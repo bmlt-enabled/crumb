@@ -52,8 +52,8 @@ To change the order of the address on the meeting detail page, set `addressForma
 
 Crumb is an alternative to the [crouton](https://wordpress.org/plugins/crouton/) plugin and can drop in without page edits in most cases. Activating Crumb will:
 
-* Register the crouton shortcodes (`[bmlt_tabs]`, `[bmlt_map]`, `[crouton_tabs]`, `[crouton_map]`) and translate them to the Crumb widget. Map shortcodes render with `view="both"` (map + list) and tabs shortcodes render with `view="list"`. Shortcode attributes `root_server`, `service_body`, `service_body_1`, `formats`, `report_update_url`, and `query_string` are mapped to their Crumb equivalents (`query_string` becomes `data-query` and routes through the widget's `rawQuery()`).
-* Reuse crouton's saved settings as fallbacks when the corresponding Crumb option is empty (BMLT server URL, service bodies, format IDs, update URL). Open **Settings → Crumb** to confirm the inherited values and click **Save Changes** to persist them.
+* Register the crouton shortcodes (`[bmlt_tabs]`, `[bmlt_map]`, `[crouton_tabs]`, `[crouton_map]`) and translate them to the Crumb widget. Map shortcodes render with `view="both"` (map + list) and tabs shortcodes render with `view="list"`. Shortcode attributes `root_server`, `service_body`, `service_body_1`, `formats`, `report_update_url`, and `custom_query` are mapped to their Crumb equivalents (`custom_query` becomes `data-query` and routes through the widget's `rawQuery()`; `query_string` is accepted as an alias).
+* Reuse crouton's saved settings as fallbacks when the corresponding Crumb option is empty (BMLT server URL, service bodies, format IDs, update URL, custom query). Crouton's saved custom query applies to `[crumb]` too, unless the shortcode sets `query` (use `query=""` to turn it off). Open **Settings → Crumb** to confirm the inherited values and click **Save Changes** to persist them.
 
 Crumb only handles those shortcodes when crouton is deactivated — if both plugins are active, crouton continues to handle its own shortcodes. To switch: install Crumb, then deactivate crouton. No page edits required.
 
@@ -129,6 +129,9 @@ The widget fetches meeting data from a BMLT server whose URL you configure in Se
 2. Map view — meeting locations plotted on an interactive map with the same search and filter controls.
 
 == Changelog ==
+
+= 1.8.9 =
+* Fixed crouton compatibility for raw queries: crouton's attribute is `custom_query`, but Crumb only mapped `query_string`, so a `[bmlt_tabs custom_query="…"]` lost its filter and showed the whole service body. `custom_query` is now mapped to `data-query` (`query_string` still works), and crouton's saved **Custom Query** setting (`bmlt_tabs_options['custom_query']`) is used as a fallback when the shortcode sets no `query`. A leading `&` or `?` (crouton appended the value to its own URL) is stripped.
 
 = 1.8.8 =
 * Added **Ask for Location on Page Load** admin setting and `geolocation_on_load` shortcode attribute — choose No to keep **Near Me** available without a location prompt as soon as the page opens. Stored as `crumb_geolocation_on_load`; overridden by a `geolocationOnLoad` key in Widget Configuration. Requires Crumb Widget 1.7.0 (loaded from the CDN).
