@@ -1,11 +1,12 @@
 === Crumb ===
 
 Contributors: bmltenabled, pjaudiomv
+Donate link: https://bmltproject.org/donate/
 Tags: narcotics anonymous, na, meetings, bmlt, meeting finder
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.8.9
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,7 +129,70 @@ The widget fetches meeting data from a BMLT server whose URL you configure in Se
 1. List view — meeting results with day, time, location, and address. Click any meeting name to see full details.
 2. Map view — meeting locations plotted on an interactive map with the same search and filter controls.
 
+
+== Upgrade Notice ==
+
+= 1.9.0 =
+Safe to update.
+
+= 1.8.8 =
+Adds a setting to keep Near Me available without asking for the visitor's location on page load. Safe to update.
+
+= 1.8.6 =
+Adds a List Columns admin setting for choosing which columns appear in list view. Safe to update.
+
+= 1.8.5 =
+Adds Show Formats and Inline Formats settings (and `show_formats` / `inline_formats` shortcode attributes) to display or highlight meeting formats in the list view. Safe to update.
+
+= 1.8.4 =
+Fixes the Default View admin setting being overridden by `[bmlt_tabs]` / `[crouton_tabs]` / `[bmlt_map]` / `[crouton_map]`. Safe to update.
+
+= 1.8.3 =
+Adds Header admin setting (show/hide the widget header) and fixes crouton → Crumb migration of `report_update_url` so the Update Meeting link survives the move. Safe to update.
+
+= 1.8.2 =
+Fixes crouton → Crumb migration of the "Companion Map" admin setting so the saved view (Show Map and Table / No Map / Embed Map) carries over to Crumb's Default View. Safe to update.
+
+= 1.8.1 =
+Fixes crouton → Crumb migration so saved service bodies actually carry over, and removes the hardcoded Western NY default for fresh installs. Safe to update.
+
+= 1.8.0 =
+`[meeting_count]`, `[bmlt_count]`, and `[group_count]` now render real counts (server-side, cached) instead of empty strings. Safe to update.
+
+= 1.7.0 =
+Adds dedicated Geolocation admin setting to enable or disable location-based search without editing JSON. Safe to update.
+
+= 1.6.0 =
+Adds `query` shortcode attribute and maps crouton's `query_string` to the Crumb widget's new raw-query support. Safe to update.
+
+= 1.4.0 =
+Adds `columns` shortcode attribute for selecting which columns appear in list view, and maps crouton's `has_areas` / `has_regions` to include the `service_body` column. Safe to update.
+
+= 1.3.3 =
+Honors `show_map="1"` on tabs shortcodes by switching the Crumb widget to `view="both"`. Safe to update.
+
+= 1.3.2 =
+Suppresses literal `[bmlt_count]`, `[meeting_count]`, `[group_count]`, `[service_body_names]`, `[root_service_body]`, `[bmlt_handlebar]`, and `[init_crouton]` shortcode text on pages after crouton is deactivated. Safe to update.
+
+= 1.3.1 =
+Adds drop-in compatibility for the crouton plugin: crouton shortcodes (`[bmlt_tabs]`, `[bmlt_map]`, `[crouton_tabs]`, `[crouton_map]`) now render with the Crumb widget and crouton's saved settings are used as fallbacks. Safe to update.
+
+= 1.3.0 =
+Adds Update Meeting URL setting and `update_url` shortcode attribute for the configurable "Update Meeting Info" link. Safe to update.
+
+= 1.2.2 =
+Adds Geolocation Radius admin setting, `geolocation_radius` shortcode attribute, and BMLT auto-radius support (negative values). Safe to update.
+
+= 1.2.0 =
+Adds format ID filtering. No breaking changes, safe to update.
+
+= 1.1.1 =
+Adds "both" as a valid view option. No breaking changes, safe to update.
+
 == Changelog ==
+
+= 1.9.0 =
+* Update plugin compatibility.
 
 = 1.8.9 =
 * Fixed crouton compatibility for raw queries: crouton's attribute is `custom_query`, but Crumb only mapped `query_string`, so a `[bmlt_tabs custom_query="…"]` lost its filter and showed the whole service body. `custom_query` is now mapped to `data-query` (`query_string` still works), and crouton's saved **Custom Query** setting (`bmlt_tabs_options['custom_query']`) is used as a fallback when the shortcode sets no `query`. A leading `&` or `?` (crouton appended the value to its own URL) is stripped.
@@ -222,59 +286,3 @@ The widget fetches meeting data from a BMLT server whose URL you configure in Se
 
 = 1.0.0 =
 * Initial release.
-
-== Upgrade Notice ==
-
-= 1.8.8 =
-Adds a setting to keep Near Me available without asking for the visitor's location on page load. Safe to update.
-
-= 1.8.6 =
-Adds a List Columns admin setting for choosing which columns appear in list view. Safe to update.
-
-= 1.8.5 =
-Adds Show Formats and Inline Formats settings (and `show_formats` / `inline_formats` shortcode attributes) to display or highlight meeting formats in the list view. Safe to update.
-
-= 1.8.4 =
-Fixes the Default View admin setting being overridden by `[bmlt_tabs]` / `[crouton_tabs]` / `[bmlt_map]` / `[crouton_map]`. Safe to update.
-
-= 1.8.3 =
-Adds Header admin setting (show/hide the widget header) and fixes crouton → Crumb migration of `report_update_url` so the Update Meeting link survives the move. Safe to update.
-
-= 1.8.2 =
-Fixes crouton → Crumb migration of the "Companion Map" admin setting so the saved view (Show Map and Table / No Map / Embed Map) carries over to Crumb's Default View. Safe to update.
-
-= 1.8.1 =
-Fixes crouton → Crumb migration so saved service bodies actually carry over, and removes the hardcoded Western NY default for fresh installs. Safe to update.
-
-= 1.8.0 =
-`[meeting_count]`, `[bmlt_count]`, and `[group_count]` now render real counts (server-side, cached) instead of empty strings. Safe to update.
-
-= 1.7.0 =
-Adds dedicated Geolocation admin setting to enable or disable location-based search without editing JSON. Safe to update.
-
-= 1.6.0 =
-Adds `query` shortcode attribute and maps crouton's `query_string` to the Crumb widget's new raw-query support. Safe to update.
-
-= 1.4.0 =
-Adds `columns` shortcode attribute for selecting which columns appear in list view, and maps crouton's `has_areas` / `has_regions` to include the `service_body` column. Safe to update.
-
-= 1.3.3 =
-Honors `show_map="1"` on tabs shortcodes by switching the Crumb widget to `view="both"`. Safe to update.
-
-= 1.3.2 =
-Suppresses literal `[bmlt_count]`, `[meeting_count]`, `[group_count]`, `[service_body_names]`, `[root_service_body]`, `[bmlt_handlebar]`, and `[init_crouton]` shortcode text on pages after crouton is deactivated. Safe to update.
-
-= 1.3.1 =
-Adds drop-in compatibility for the crouton plugin: crouton shortcodes (`[bmlt_tabs]`, `[bmlt_map]`, `[crouton_tabs]`, `[crouton_map]`) now render with the Crumb widget and crouton's saved settings are used as fallbacks. Safe to update.
-
-= 1.3.0 =
-Adds Update Meeting URL setting and `update_url` shortcode attribute for the configurable "Update Meeting Info" link. Safe to update.
-
-= 1.2.2 =
-Adds Geolocation Radius admin setting, `geolocation_radius` shortcode attribute, and BMLT auto-radius support (negative values). Safe to update.
-
-= 1.2.0 =
-Adds format ID filtering. No breaking changes, safe to update.
-
-= 1.1.1 =
-Adds "both" as a valid view option. No breaking changes, safe to update.
