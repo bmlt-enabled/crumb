@@ -3,7 +3,7 @@
  * Plugin Name: Crumb
  * Plugin URI: https://wordpress.org/plugins/crumb/
  * Description: Embeds the Crumb meeting finder widget on any page or post using a shortcode.
- * Version: 1.8.9
+ * Version: 1.9.0
  * Author: bmltenabled
  * Author URI: https://bmlt.app
  * License: GPL v2 or later
@@ -77,6 +77,8 @@ class Crumb {
 	const COUNTS_CACHE_TTL_FAILURE = MINUTE_IN_SECONDS;
 	const COUNTS_FETCH_TIMEOUT     = 3;
 
+	const DONATE_URL = 'https://bmltproject.org/donate/';
+
 	public static function get_instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -94,6 +96,7 @@ class Crumb {
 		// Priority 20 so this runs after crouton (if active) has registered its own shortcodes.
 		add_action( 'init', [ static::class, 'register_crouton_shortcodes' ], 20 );
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), [ static::class, 'settings_link' ] );
+		add_filter( 'plugin_row_meta', [ static::class, 'plugin_row_meta' ], 10, 2 );
 	}
 
 	// -------------------------------------------------------------------------
@@ -901,6 +904,13 @@ class Crumb {
 		return $links;
 	}
 
+	public static function plugin_row_meta( array $links, string $file ): array {
+		if ( plugin_basename( __FILE__ ) === $file ) {
+			$links[] = '<a href="' . esc_url( self::DONATE_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Donate', 'crumb' ) . '</a>';
+		}
+		return $links;
+	}
+
 	public static function admin_menu(): void {
 		add_options_page(
 			'Crumb Settings',
@@ -1030,6 +1040,13 @@ class Crumb {
 		?>
 		<div class="wrap">
 			<h1>Crumb Settings</h1>
+			<div class="card">
+				<h2><?php esc_html_e( 'Support the BMLT Project', 'crumb' ); ?></h2>
+				<p><?php esc_html_e( 'Crumb is built and maintained by volunteers. Your donations help cover hosting, content delivery, and the other services that keep BMLT tools free for the fellowship.', 'crumb' ); ?></p>
+				<p>
+					<a href="<?php echo esc_url( self::DONATE_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary"><?php esc_html_e( 'Donate', 'crumb' ); ?></a>
+				</p>
+			</div>
 
 			<?php settings_errors(); ?>
 
