@@ -3,7 +3,7 @@
  * Plugin Name: Crumb
  * Plugin URI: https://wordpress.org/plugins/crumb/
  * Description: Embeds the Crumb meeting finder widget on any page or post using a shortcode.
- * Version: 1.9.0
+ * Version: 1.9.1
  * Author: bmltenabled
  * Author URI: https://bmlt.app
  * License: GPL v2 or later
@@ -1042,7 +1042,7 @@ class Crumb {
 			<h1>Crumb Settings</h1>
 			<div class="card">
 				<h2><?php esc_html_e( 'Support the BMLT Project', 'crumb' ); ?></h2>
-				<p><?php esc_html_e( 'Crumb is built and maintained by volunteers. Your donations help cover hosting, content delivery, and the other services that keep BMLT tools free for the fellowship.', 'crumb' ); ?></p>
+				<p><?php esc_html_e( 'Crumb is built and maintained by volunteers. Your donations help cover hosting, content delivery, and the other services that keep BMLT tools free for everyone who uses them.', 'crumb' ); ?></p>
 				<p>
 					<a href="<?php echo esc_url( self::DONATE_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary"><?php esc_html_e( 'Donate', 'crumb' ); ?></a>
 				</p>
